@@ -7,8 +7,29 @@ from fastapi.testclient import TestClient
 from src.api.main import app
 
 
+def _seed_if_empty() -> None:
+    """The app reads the real store, which is empty on a fresh clone.
+
+    Seed it from the bundled corpus when it has no chunks, so the query tests
+    do not depend on someone having run scripts/seed_corpus.py first.
+    """
+    import importlib.util
+    from pathlib import Path
+    from src import orchestrator
+
+    if orchestrator.system_status()["vector_store"]["chunk_count"] > 0:
+        return
+    path = Path(__file__).resolve().parent.parent / "scripts" / "seed_corpus.py"
+    spec = importlib.util.spec_from_file_location("seed_corpus", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.seed()
+    orchestrator.reset_pipeline_cache()  # drop the pipeline built over the empty store
+
+
 @pytest.fixture(scope="module")
 def client():
+    _seed_if_empty()
     return TestClient(app)
 
 
