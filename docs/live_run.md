@@ -21,6 +21,8 @@ The API reported `status: ok` for all three writes each time. Counts are from
 | `EVAL_METRICS_HISTORY` | no table | 2 | 4 | 6 |
 | `INTEGRATION_HEALTH` | no table | 1 | 2 | 3 |
 
+![Snowflake row counts after run 3](snowflake_counts.png)
+
 Run 1 used demo data seeded months earlier, so all 10 documents scored Critical and
 recall with freshness ranking was 0. Its rows are still in the tables. Before run 2
 the demo corpus was reseeded (`python scripts/seed_corpus.py --reset`).
