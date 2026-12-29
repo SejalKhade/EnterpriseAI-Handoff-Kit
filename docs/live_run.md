@@ -58,6 +58,8 @@ Output of `aws s3 ls s3://sejal-handoff-kit-test/ --recursive`:
 2026-12-29 14:02:30      22048 health-reports/2026/12/29/health_report_20261229T200228Z.json
 ```
 
+![The report object in the S3 console](s3_report.png)
+
 The live S3 test wrote one object under `handoff-live-test/`, checked its size and
 deleted it.
 
