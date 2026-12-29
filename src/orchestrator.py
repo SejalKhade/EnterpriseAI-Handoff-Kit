@@ -166,7 +166,8 @@ def run_direct_pipeline(staleness_threshold: int | None = None,
 
             s3 = S3Writer()
             s3_result = s3.write_report(report, name="health_report")
-            s3_result["target"] = s3.target_info()
+            # "target" stays the written s3:// URI or local path: it is the proof.
+            s3_result["config"] = s3.target_info()
 
         report["snowflake"] = sf_result
         report["s3"] = s3_result

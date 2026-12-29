@@ -35,6 +35,19 @@ DOCS = [
 ]
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "live: writes to real Snowflake or S3")
+
+
+@pytest.fixture(autouse=True)
+def offline_connectors(request, monkeypatch):
+    """Only live tests may see credentials, so ordinary tests never write externally."""
+    if request.node.get_closest_marker("live"):
+        return
+    for name in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD", "S3_BUCKET"):
+        monkeypatch.setattr(settings, name, None)
+
+
 @pytest.fixture(scope="session")
 def tmp_root():
     d = Path(tempfile.mkdtemp(prefix="handoff_test_"))

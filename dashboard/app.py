@@ -408,6 +408,8 @@ if report.get("snowflake") or report.get("s3"):
                             f'<span class="mono">{lbl}</span> '
                             f'<span style="color:#a1a1aa">{r.get("rows", 0)} rows</span></div>',
                             unsafe_allow_html=True)
+                if r["status"] != "ok":
+                    st.caption(r["reason"])
             st.markdown(f'<div class="note">{sf["target"]["database"]}.{sf["target"]["schema"]}<br>'
                         f'{"Live connection" if sf["target"]["enabled"] else "Fallback: " + sf["target"]["fallback"]}</div>',
                         unsafe_allow_html=True)
@@ -419,6 +421,8 @@ if report.get("snowflake") or report.get("s3"):
                         f'<span class="mono">{s3["bytes"]} bytes</span></div>',
                         unsafe_allow_html=True)
             st.markdown(f'<div class="note">{s3["target"]}</div>', unsafe_allow_html=True)
+            if s3["status"] != "ok":
+                st.caption(s3["reason"])
     st.markdown("</div>", unsafe_allow_html=True)
 
 
