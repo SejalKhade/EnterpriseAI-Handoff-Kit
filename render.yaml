@@ -1,0 +1,13 @@
+# Render blueprint for the API. No Snowflake or AWS credentials belong here:
+# the endpoints are unauthenticated, so anyone with the URL could trigger writes.
+services:
+  - type: web
+    name: handoff-kit-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/seed_corpus.py --reset && uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/status
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11

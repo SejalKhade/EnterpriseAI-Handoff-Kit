@@ -1,0 +1,53 @@
+name: health-check
+
+# Runs only once the repository variable API_URL points at a deployment.
+# History goes to the health-history branch so master stays clean.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health-check
+
+jobs:
+  probe:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch history branch
+        run: |
+          if git ls-remote --exit-code --heads origin health-history; then
+            git fetch --depth=1 origin health-history
+            git worktree add -B health-history history origin/health-history
+          else
+            git worktree add --detach history
+            git -C history checkout --orphan health-history
+            git -C history rm -rfq .
+          fi
+
+      - name: Probe the deployment
+        id: probe
+        continue-on-error: true
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: python scripts/probe.py check "$API_URL" history/history.jsonl
+
+      - name: Save history
+        run: |
+          python scripts/probe.py summary history/history.jsonl >> "$GITHUB_STEP_SUMMARY"
+          cd history
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.jsonl
+          git commit -qm "health check"
+          git push origin health-history
+
+      - name: Fail the run if the probe failed
+        if: steps.probe.outcome == 'failure'
+        run: exit 1
