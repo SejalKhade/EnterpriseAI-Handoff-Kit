@@ -2,7 +2,10 @@
 
 ## Status
 
-Not deployed yet. There are no uptime or error figures to report.
+API deployed on Render's free tier: https://handoff-kit-api.onrender.com
+
+Checks started on 2026-12-30. The first one passed. That is too little data to
+report a success rate or response times.
 
 ## What is measured
 
